@@ -156,7 +156,7 @@ int graph_validate(graph *g)
         M += d_u;
 
         int first = 1;
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++)
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
         {
             if (i < 0 || i >= g->m)
             {
@@ -237,7 +237,7 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
         RM[n] = u;
         n++;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++)
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
             if (Mask[g->E[i]])
                 m++;
     }
@@ -258,7 +258,7 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
         sg->W[FM[u]] = g->W[u];
         sg->V[FM[u]] = m;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++)
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
         {
             int v = g->E[i];
             if (!Mask[v])
@@ -289,7 +289,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
 
         n++;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++)
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
             if (Mask[g->E[i]])
                 m++;
     }
@@ -329,7 +329,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
 
         sg->V[FM[u]] = m;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++)
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
         {
             int v = g->E[i];
             if (!Mask[v])
