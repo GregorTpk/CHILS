@@ -115,14 +115,17 @@ void chils_set_graph(void *solver, int n, const long long *xadj, const int *adjn
     d->g = malloc(sizeof(graph));
     d->g->n = n;
     d->g->m = xadj[n];
+    // using V
     d->g->V = malloc(sizeof(long long) * (n + 1));
+    // using E
     d->g->E = malloc(sizeof(int) * xadj[n]);
     d->g->W = malloc(sizeof(long long) * n);
 
     for (int u = 0; u <= n; u++)
-        d->g->V[u] = xadj[u];
+        d->g->V[u] = xadj[u]; // using V
 
     for (long long i = 0; i < xadj[n]; i++)
+        // using E
         d->g->E[i] = adjncy[i];
 
     for (int u = 0; u < n; u++)

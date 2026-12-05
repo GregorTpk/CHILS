@@ -26,8 +26,10 @@ chils *chils_init(graph *g, int p, unsigned int seed)
     c->d_core = malloc(sizeof(graph));
     c->d_core->n = 0;
     c->d_core->m = 0;
+    // using V
     c->d_core->V = malloc(sizeof(long long) * (g->n + 1));
     c->d_core->V[0] = 0;
+    // using E
     c->d_core->E = malloc(sizeof(int) * g->V[g->n]);
     c->d_core->W = malloc(sizeof(long long) * g->n);
 

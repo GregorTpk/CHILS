@@ -117,7 +117,7 @@ void graph_store(FILE *f, graph *g)
     for (int u = 0; u < g->n; u++)
     {
         fprintf(f, "%lld", g->W[u]);
-        for (int i = g->V[u]; i < g->V[u + 1]; i++)
+        for (int i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
             fprintf(f, " %d", g->E[i] + 1);
         fprintf(f, "\n");
     }
@@ -128,8 +128,8 @@ void graph_free(graph *g)
     if (g == NULL)
         return;
 
-    free(g->V);
-    free(g->E);
+    free(g->V); // using V
+    free(g->E); // using E
     free(g->W);
 
     free(g);
@@ -142,6 +142,7 @@ int graph_validate(graph *g)
     long long M = 0;
     for (int u = 0; u < g->n; u++)
     {
+        // using V
         Edge_pos[u] = g->V[u + 1];
 
         long long d_u = g->V[u + 1] - g->V[u];
@@ -166,7 +167,7 @@ int graph_validate(graph *g)
                 return 0;
             }
 
-            int v = g->E[i];
+            int v = g->E[i]; // using E
             if (v < 0 || v >= g->n)
             {
                 fprintf(stderr, "Edge endpoint out of bounds for {%d,%d}\n", u + 1, v + 1);
@@ -177,20 +178,20 @@ int graph_validate(graph *g)
                 fprintf(stderr, "Self edges are not allowd {%d,%d}\n", u + 1, u + 1);
                 return 0;
             }
-            if (i > g->V[u] && v <= g->E[i - 1])
+            if (i > g->V[u] && v <= g->E[i - 1]) // using E
             {
-                fprintf(stderr, "Unsorted neighborhood for vertex %d: {...,%d,%d,...}\n", u + 1, g->E[i - 1] + 1, v + 1);
+                fprintf(stderr, "Unsorted neighborhood for vertex %d: {...,%d,%d,...}\n", u + 1, g->E[i - 1] + 1, v + 1); // using E
                 return 0;
             }
 
             if (u > v)
             {
-                if (Edge_pos[v] >= g->V[v + 1] || g->E[Edge_pos[v]] != u)
+                if (Edge_pos[v] >= g->V[v + 1] || g->E[Edge_pos[v]] != u) // using E
                 {
-                    if (Edge_pos[v] >= g->V[v + 1] || g->E[Edge_pos[v]] > u)
+                    if (Edge_pos[v] >= g->V[v + 1] || g->E[Edge_pos[v]] > u) // using E
                         fprintf(stderr, "Undirected edge encountered: Found {%d,%d} but not {%d,%d}\n", u + 1, v + 1, v + 1, u + 1);
                     else
-                        fprintf(stderr, "Undirected edge encountered: Found {%d,%d} but not {%d,%d}\n", v + 1, g->E[Edge_pos[v]] + 1, g->E[Edge_pos[v]] + 1, v + 1);
+                        fprintf(stderr, "Undirected edge encountered: Found {%d,%d} but not {%d,%d}\n", v + 1, g->E[Edge_pos[v]] + 1, g->E[Edge_pos[v]] + 1, v + 1); // using E
                     return 0;
                 }
                 Edge_pos[v]++;
@@ -205,15 +206,15 @@ int graph_validate(graph *g)
 
     for (int u = 0; u < g->n; u++)
     {
-        if (Edge_pos[u] != g->V[u + 1])
+        if (Edge_pos[u] != g->V[u + 1]) // using V
         {
-            int v = g->E[Edge_pos[u]];
+            int v = g->E[Edge_pos[u]]; // using E
             fprintf(stderr, "Undirected edge encountered: Found {%d,%d} but not {%d,%d}\n", u + 1, v + 1, v + 1, u + 1);
             return 0;
         }
     }
 
-    if (M != g->V[g->n] || M != g->m)
+    if (M != g->V[g->n] || M != g->m) // using V
     {
         fprintf(stderr, "Wrong edge count, found %lld, but file says %lld\n", M / 2, g->m / 2);
         return 0;
@@ -238,15 +239,15 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
         n++;
 
         for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
-            if (Mask[g->E[i]])
+            if (Mask[g->E[i]]) // using E
                 m++;
     }
 
     graph *sg = malloc(sizeof(graph));
     *sg = (graph){.n = n};
 
-    sg->V = malloc(sizeof(long long) * (n + 1));
-    sg->E = malloc(sizeof(int) * m);
+    sg->V = malloc(sizeof(long long) * (n + 1)); // using V
+    sg->E = malloc(sizeof(int) * m); // using E
     sg->W = malloc(sizeof(long long) * n);
 
     m = 0;
@@ -268,7 +269,7 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
             m++;
         }
     }
-    sg->V[sg->n] = m;
+    sg->V[sg->n] = m; // using V
 
     free(FM);
 
@@ -327,7 +328,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
         if (!Mask[u])
             continue;
 
-        sg->V[FM[u]] = m;
+        sg->V[FM[u]] = m; // using V
 
         for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
         {
@@ -344,7 +345,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
     {
         sg->n = n;
         sg->m = m;
-        sg->V[sg->n] = m;
+        sg->V[sg->n] = m; // using V
     }
 #pragma omp barrier
 }

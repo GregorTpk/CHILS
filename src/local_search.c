@@ -232,7 +232,7 @@ void local_search_two_one(graph *g, local_search *ls, int u)
         int v = ls->temp[i];
 
         int i1 = 0;
-        long long i2 = g->V[v];
+        long long i2 = g->V[v]; // iterate neighborhood
         while (i1 < adjacent_count && i2 < g->V[v + 1])
         {
             int w1 = ls->temp[i1], w2 = g->E[i2];
@@ -425,7 +425,7 @@ void local_search_greedy(graph *g, local_search *ls)
 
             if (!ls->independent_set[u] && ls->adjacent_weight[u] < g->W[u])
                 local_search_add_vertex(g, ls, u);
-            else if (ls->independent_set[u] && g->V[u + 1] - g->V[u] < MAX_TWO_ONE_DEGREE)
+            else if (ls->independent_set[u] && g->V[u + 1] - g->V[u] < MAX_TWO_ONE_DEGREE) // using V
                 local_search_two_one(g, ls, u);
 
             if (ls->tightness[u] == 1 && g->m < AAP_LIMIT)
