@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 
 #include "graph.h"
+#include "hypergraph.h"
 #include "local_search.h"
 #include "chils_internal.h"
 
@@ -126,6 +127,7 @@ const char *help = "CHILS --- Concurrent Hybrid Iterated Local Search\n"
                    "-v \t\tVerbose mode, output continous updates to STDOUT\n"
                    "-b \t\tBlocked mode, output additional results after \n\t\t10\%, 50\%, and 100\% of the  max time/iterations\n"
                    "-g path* \tPath to the input graph in METIS format\n"
+                   "-G path* \tPath to the input's hypergraph representation\n"
                    "-i path \tPath to initial solution (1-indexed list)\n"
                    "-f path \tPath to folder containing initial solutions\n"
                    "-o path \tPath to store the best solution found \t\t default not stored\n"
@@ -146,6 +148,7 @@ int main(int argc, char **argv)
     signal(SIGINT, handle_stop);
 
     char *graph_path = NULL,
+         *hypergraph_path = NULL,
          *initial_solution_path = NULL,
          *initial_solution_folder_path = NULL,
          *solution_path = NULL;
@@ -158,7 +161,7 @@ int main(int argc, char **argv)
 
     int command;
 
-    while ((command = getopt(argc, argv, "hvbg:i:f:o:p:t:n:s:m:q:c:r:")) != -1)
+    while ((command = getopt(argc, argv, "hvbg:G:i:f:o:p:t:n:s:m:q:c:r:")) != -1)
     {
         switch (command)
         {
@@ -173,6 +176,9 @@ int main(int argc, char **argv)
             break;
         case 'g':
             graph_path = optarg;
+            break;
+        case 'G':
+            hypergraph_path = optarg;
             break;
         case 'i':
             initial_solution_path = optarg;
@@ -229,13 +235,33 @@ int main(int argc, char **argv)
     }
     graph *g = graph_parse(f);
     fclose(f);
-
     if (!graph_validate(g))
     {
         fprintf(stderr, "Errors in input graph\n");
         return 1;
     }
+    
+    FILE *f_hg = fopen(hypergraph_path, "r");
+    if (f_hg == NULL)
+    {
+        fprintf(stderr, "Unable to open file %s\n", hypergraph_path);
+        return 1;
+    }
+    hypergraph *hg = hypergraph_parse(f_hg);
+    fclose(f_hg);
+    if (!hypergraph_validate(hg))
+    {
+        fprintf(stderr, "Errors in input hypergraph\n");
+        return 1;
+    }
 
+    #ifdef GRAPH_TYPE_GRAPH
+    graph_t* var_g = g;
+    #endif
+    #ifdef GRAPH_TYPE_HYPERGRAPH
+    graph_t* var_g = hg;
+    #endif
+    
     int *initial_solution = NULL;
     long long initial_solution_weight = 0;
 
@@ -429,6 +455,7 @@ int main(int argc, char **argv)
     free(solution);
     free(initial_solution);
     graph_free(g);
+    hypergraph_free(hg);
 
     return 0;
 }

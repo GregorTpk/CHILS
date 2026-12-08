@@ -126,14 +126,18 @@ hypergraph *hypergraph_parse(FILE *f)
     }
     V[n] = total_memberships;
     skip_line(Data, &p);
+
     for (clique_t c = 0; c < C_count; c++) {
         parse_id(Data, &p, C + c);
     }
+    C[C_count] = total_memberships;
     skip_line(Data, &p);
+
     for (member_t m = 0; m < total_memberships; m++) {
         parse_id(Data, &p, CpV + m);
     }
     skip_line(Data, &p);
+
     for (member_t m = 0; m < total_memberships; m++) {
         long long v;
         parse_id(Data, &p, &v);
@@ -329,79 +333,79 @@ int hypergraph_validate(hypergraph *hg)
 //     return sg;
 // }
 
-void hypergraph_subgraph_par(hypergraph *hg, hypergraph *sg, int *Mask, int *RM, int *FM, long long *S1, long long *S2)
-{
-    int nt = omp_get_num_threads();
-    int tid = omp_get_thread_num();
-    long long n = 0, m = 0;
+// void hypergraph_subgraph_par(hypergraph *hg, hypergraph *sg, int *Mask, int *RM, int *FM, long long *S1, long long *S2)
+// {
+//     int nt = omp_get_num_threads();
+//     int tid = omp_get_thread_num();
+//     long long n = 0, m = 0;
 
-#pragma omp for nowait
-    for (int u = 0; u < hg->n; u++)
-    {
-        if (!Mask[u])
-            continue;
+// #pragma omp for nowait
+//     for (int u = 0; u < hg->n; u++)
+//     {
+//         if (!Mask[u])
+//             continue;
 
-        n++;
+//         n++;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
-            if (Mask[g->E[i]])
-                m++;
-    }
+//         for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+//             if (Mask[g->E[i]])
+//                 m++;
+//     }
 
-    S1[tid] = n;
-    S2[tid] = m;
+//     S1[tid] = n;
+//     S2[tid] = m;
 
-#pragma omp barrier
+// #pragma omp barrier
 
-    long long n_offset = 0;
-    for (int i = 0; i < tid; i++)
-        n_offset += S1[i];
+//     long long n_offset = 0;
+//     for (int i = 0; i < tid; i++)
+//         n_offset += S1[i];
 
-    n = n_offset;
-    // Write masked vtxs in RM, each thread corresponds to a continuous subarray
-    // Vtx map: FM maps old -> new label, RM reversed
-#pragma omp for
-    for (int u = 0; u < hg->n; u++)
-    {
-        if (!Mask[u])
-            continue;
+//     n = n_offset;
+//     // Write masked vtxs in RM, each thread corresponds to a continuous subarray
+//     // Vtx map: FM maps old -> new label, RM reversed
+// #pragma omp for
+//     for (int u = 0; u < hg->n; u++)
+//     {
+//         if (!Mask[u])
+//             continue;
 
-        FM[u] = n;
-        RM[n] = u;
-        sg->W[n] = hg->W[u];
-        n++;
-    }
+//         FM[u] = n;
+//         RM[n] = u;
+//         sg->W[n] = hg->W[u];
+//         n++;
+//     }
 
-    long long m_offset = 0;
-    for (int i = 0; i < tid; i++)
-        m_offset += S2[i];
+//     long long m_offset = 0;
+//     for (int i = 0; i < tid; i++)
+//         m_offset += S2[i];
 
-    m = m_offset;
-#pragma omp for nowait
-    for (int u = 0; u < hg->n; u++)
-    {
-        if (!Mask[u])
-            continue;
+//     m = m_offset;
+// #pragma omp for nowait
+//     for (int u = 0; u < hg->n; u++)
+//     {
+//         if (!Mask[u])
+//             continue;
 
-        sg->V[FM[u]] = m; // using V
+//         sg->V[FM[u]] = m; // using V
 
-        // Build new neighborhood for vtx
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
-        {
-            int v = g->E[i];
-            if (!Mask[v])
-                continue;
+//         // Build new neighborhood for vtx
+//         for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+//         {
+//             int v = g->E[i];
+//             if (!Mask[v])
+//                 continue;
 
-            sg->E[m] = FM[v];
-            m++;
-        }
-    }
+//             sg->E[m] = FM[v];
+//             m++;
+//         }
+//     }
 
-    if (tid == nt - 1)
-    {
-        sg->n = n;
-        sg->m = m;
-        sg->V[sg->n] = m; // using V
-    }
-#pragma omp barrier
-}
+//     if (tid == nt - 1)
+//     {
+//         sg->n = n;
+//         sg->m = m;
+//         sg->V[sg->n] = m; // using V
+//     }
+// #pragma omp barrier
+// }

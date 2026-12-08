@@ -36,3 +36,35 @@ hypergraph *hypergraph_subgraph(hypergraph *hg, int *Mask, int *RM);
 
 // Should be called inside parallel region
 void hypergraph_subgraph_par(hypergraph *hg, hypergraph *shg, int *Mask, int *RM, int *FM, long long *S1, long long *S2);
+
+typedef struct
+{
+    const hypergraph* hg;
+    const int u;
+    long long i;
+} NHIterStateHypergraph;
+
+inline NHIterStateHypergraph init_nh_iter_hypergraph(hypergraph* hg, int u) {
+    // return (NHIterStateHypergraph){.hg = hg, .u = u, .i = g->V[u]};
+    // TODO
+}
+
+inline char continue_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    // TODO
+}
+
+inline void incr_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    // TODO
+}
+
+inline int get_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    // TODO
+}
+
+inline void cleanup_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    // TODO
+}
+
+#ifdef GRAPH_TYPE_HYPERGRAPH
+#include "select_graph_type.h"
+#endif
