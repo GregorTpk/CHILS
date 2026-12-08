@@ -124,15 +124,28 @@ void local_search_add_vertex(graph *g, local_search *ls, int u)
         ls->queue_count++;
     }
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - medium - nested 0
+    // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - medium - nested 0
+    // {
+    //     int v = g->E[i];
+    //     if (ls->independent_set[v])
+    //         local_search_remove_vertex(g, ls, v);
+
+    //     ls->adjacent_weight[v] += g->W[u];
+    //     ls->tightness[v]++;
+    // }
+    // //printf("iter nh in local_search.c::local_search_add_vertex\n");
+    NHIterState state = init_nh_iter(g, u); // iter nh new
+    for (; continue_nh_iter(&state); incr_nh_iter(&state))
     {
-        int v = g->E[i];
+        int v = get_nh_iter(&state);
+
         if (ls->independent_set[v])
             local_search_remove_vertex(g, ls, v);
 
         ls->adjacent_weight[v] += g->W[u];
         ls->tightness[v]++;
     }
+    cleanup_nh_iter(&state);
 }
 
 void local_search_remove_vertex(graph *g, local_search *ls, int u)
@@ -160,9 +173,25 @@ void local_search_remove_vertex(graph *g, local_search *ls, int u)
         ls->queue_count++;
     }
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - medium - nested 1 (local_search_add_vertex)
+    // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - medium - nested 1 (local_search_add_vertex)
+    // {
+    //     int v = g->E[i];
+    //     ls->adjacent_weight[v] -= g->W[u];
+    //     ls->tightness[v]--;
+
+    //     if (!ls->in_queue[v] && !ls->tabu[v])
+    //     {
+    //         ls->in_queue[v] = 1;
+    //         ls->queue[ls->queue_count] = v;
+    //         ls->queue_count++;
+    //     }
+    // }
+    // //printf("iter nh in local_search.c::local_search_remove_vertex\n");
+    NHIterState state = init_nh_iter(g, u); // iter nh new
+    for (; continue_nh_iter(&state); incr_nh_iter(&state))
     {
-        int v = g->E[i];
+        int v = get_nh_iter(&state);
+
         ls->adjacent_weight[v] -= g->W[u];
         ls->tightness[v]--;
 
@@ -173,6 +202,7 @@ void local_search_remove_vertex(graph *g, local_search *ls, int u)
             ls->queue_count++;
         }
     }
+    cleanup_nh_iter(&state);
 }
 
 void local_search_lock_vertex(graph *g, local_search *ls, int u)
@@ -180,8 +210,16 @@ void local_search_lock_vertex(graph *g, local_search *ls, int u)
     ls->tabu[u]++;
     if (ls->independent_set[u])
     {
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
-            ls->tabu[g->E[i]]++;
+        // for (long long i = g->V[u]; i < g->V[u + 1]; i++) //  - easy
+        //     ls->tabu[g->E[i]]++;
+        // //printf("iter nh in local_search.c::local_search_lock_vertex\n");
+        NHIterState state = init_nh_iter(g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state))
+        {
+            int v = get_nh_iter(&state);
+            ls->tabu[v]++;
+        }
+        cleanup_nh_iter(&state);
     }
 }
 
@@ -197,9 +235,24 @@ void local_search_unlock_vertex(graph *g, local_search *ls, int u)
     if (!ls->independent_set[u])
         return;
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
+    // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - easy
+    // {
+    //     int v = g->E[i];
+    //     ls->tabu[v]--;
+
+    //     if (!ls->in_queue[v] && !ls->tabu[v])
+    //     {
+    //         ls->in_queue[v] = 1;
+    //         ls->queue[ls->queue_count] = v;
+    //         ls->queue_count++;
+    //     }
+    // }
+    // //printf("iter nh in local_search.c::local_search_unlock_vertex\n");
+    NHIterState state = init_nh_iter(g, u); // iter nh new
+    for (; continue_nh_iter(&state); incr_nh_iter(&state))
     {
-        int v = g->E[i];
+        int v = get_nh_iter(&state);
+
         ls->tabu[v]--;
 
         if (!ls->in_queue[v] && !ls->tabu[v])
@@ -209,6 +262,7 @@ void local_search_unlock_vertex(graph *g, local_search *ls, int u)
             ls->queue_count++;
         }
     }
+    cleanup_nh_iter(&state);
 }
 
 void local_search_two_one(graph *g, local_search *ls, int u)
@@ -216,11 +270,24 @@ void local_search_two_one(graph *g, local_search *ls, int u)
     assert(ls->independent_set[u] && !ls->tabu[u]);
 
     int adjacent_count = 0;
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
+    // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - easy
+    // {
+    //     if (ls->tightness[g->E[i]] == 1 && !ls->tabu[g->E[i]])
+    //         ls->temp[adjacent_count++] = g->E[i];
+    // }
     {
-        if (ls->tightness[g->E[i]] == 1 && !ls->tabu[g->E[i]])
-            ls->temp[adjacent_count++] = g->E[i];
+        //printf("iter nh in local_search.c::local_search_two_one (early)\n");
+        NHIterState state = init_nh_iter(g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state))
+        {
+            int v = get_nh_iter(&state);
+
+            if (ls->tightness[v] == 1 && !ls->tabu[v])
+                ls->temp[adjacent_count++] = v;
+        }
+        cleanup_nh_iter(&state);
     }
+
 
     if (adjacent_count < 2)
         return;
@@ -232,14 +299,46 @@ void local_search_two_one(graph *g, local_search *ls, int u)
         int v = ls->temp[i];
 
         int i1 = 0;
-        long long i2 = g->V[v]; // iterate neighborhood - medium - earlier break, conditional increment
-        while (i1 < adjacent_count && i2 < g->V[v + 1])
-        {
-            int w1 = ls->temp[i1], w2 = g->E[i2];
+        // long long i2 = g->V[v]; // - medium - earlier break, conditional increment
+        // while (i1 < adjacent_count && i2 < g->V[v + 1])
+        // {
+        //     int w1 = ls->temp[i1], w2 = g->E[i2];
+        //     if (w1 > w2)
+        //         i2++;
+        //     else if (w1 == w2)
+        //         i1++, i2++;
+        //     else if (w1 == v)
+        //         i1++;
+        //     else // (w1 < w2) Found 2-1 swap
+        //     {
+        //         i1++;
+        //         if (g->W[w1] + g->W[v] <= g->W[u])
+        //             continue;
+
+        //         long long gain = (my_rand_r(&ls->seed) % (1 << 30)) - (1 << 29);
+        //         long long diff = (g->W[w1] + g->W[v]) - g->W[u];
+
+        //         if (diff + gain > best)
+        //         {
+        //             best = diff + gain;
+        //             b1 = v;
+        //             b2 = w1;
+        //         }
+        //     }
+        // }
+        //printf("iter nh in local_search.c::local_search_two_one (late)\n");
+        NHIterState state = init_nh_iter(g, v); // iter nh new
+        while (i1 < adjacent_count && continue_nh_iter(&state)) {
+            int w1 = ls->temp[i1];
+            int w2 = get_nh_iter(&state);
+
             if (w1 > w2)
-                i2++;
+                incr_nh_iter(&state);
             else if (w1 == w2)
-                i1++, i2++;
+            {
+                i1++;
+                incr_nh_iter(&state);
+            }
             else if (w1 == v)
                 i1++;
             else // (w1 < w2) Found 2-1 swap
@@ -259,6 +358,7 @@ void local_search_two_one(graph *g, local_search *ls, int u)
                 }
             }
         }
+        cleanup_nh_iter(&state);
     }
     if (b1 >= 0)
     {
@@ -280,16 +380,31 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
     }
     else
     {
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
-        {
-            int v = g->E[i];
+        // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - easy
+        // {
+        //     int v = g->E[i];
+        //     if (ls->independent_set[v])
+        //     {
+        //         current = v;
+        //         ls->temp[candidate_size++] = v;
+        //         break;
+        //     }
+        // }
+        //printf("iter nh in local_search.c::local_search_aap (early)\n");
+        NHIterState state = init_nh_iter(g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state)) {
+            int v = get_nh_iter(&state);
+
             if (ls->independent_set[v])
             {
                 current = v;
                 ls->temp[candidate_size++] = v;
+                cleanup_nh_iter(&state);
                 break;
             }
         }
+        cleanup_nh_iter(&state);
+        
 
         if (current < 0 || ls->tabu[current])
             return;
@@ -304,25 +419,71 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
         long long best = INT_MIN;
         int to_add, to_remove;
 
-        for (long long i = g->V[current]; i < g->V[current + 1]; i++) // iterate neighborhood - medium - nested 0
+        // for (long long i = g->V[current]; i < g->V[current + 1]; i++) // - medium - nested 0
+        // {
+        //     int v = g->E[i];
+        //     if (ls->tightness[v] > 2 || ls->mask[v] == 1 || ls->tabu[v] || g->W[v] < 1)
+        //         continue;
+
+        //     int valid = 1, next = current;
+
+        //     for (long long j = g->V[v]; j < g->V[v + 1] && valid; j++) // - medium - nested 1
+        //     {
+        //         int w = g->E[j];
+        //         if (w == current)
+        //             continue;
+
+        //         if (ls->mask[w] == 1)
+        //             valid = 0;
+        //         else if (ls->independent_set[w])
+        //             next = w;
+        //     }
+
+        //     long long gain;
+        //     if (!imp)
+        //         gain = (my_rand_r(&ls->seed) % (1 << 30)) - (1 << 29);
+        //     else
+        //         gain = (my_rand_r(&ls->seed) % (2 * g->W[v])) - (g->W[v]);
+
+        //     long long change = g->W[v];
+        //     if (next >= 0 && ls->mask[next] != 2)
+        //         change -= g->W[next];
+
+        //     if (valid && !ls->tabu[next] && change + gain > best)
+        //     {
+        //         to_add = v;
+        //         to_remove = next;
+        //         best = change + gain;
+        //         found = 1;
+        //     }
+        // }
+        //printf("iter nh in local_search.c::local_search_aap (late, outer)\n");
+        NHIterState state_curr = init_nh_iter(g, current); // iter nh new
+        for (; continue_nh_iter(&state_curr); incr_nh_iter(&state_curr))
         {
-            int v = g->E[i];
+            int v = get_nh_iter(&state_curr);
+
             if (ls->tightness[v] > 2 || ls->mask[v] == 1 || ls->tabu[v] || g->W[v] < 1)
                 continue;
 
             int valid = 1, next = current;
 
-            for (long long j = g->V[v]; j < g->V[v + 1] && valid; j++) // iterate neighborhood - medium - nested 1
+            //printf("iter nh in local_search.c::local_search_aap (late, inner)\n");
+            NHIterState state_v = init_nh_iter(g, v); // iter nh new
+            for (; continue_nh_iter(&state_v) && valid; incr_nh_iter(&state_v))
             {
-                int w = g->E[j];
+
+                int w = get_nh_iter(&state_v);
+
                 if (w == current)
                     continue;
-
+    
                 if (ls->mask[w] == 1)
                     valid = 0;
                 else if (ls->independent_set[w])
                     next = w;
             }
+            cleanup_nh_iter(&state_v);
 
             long long gain;
             if (!imp)
@@ -342,6 +503,7 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
                 found = 1;
             }
         }
+        cleanup_nh_iter(&state_curr);
 
         if (found)
         {

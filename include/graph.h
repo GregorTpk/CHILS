@@ -29,7 +29,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
 typedef struct
 {
     const graph* g;
-    int u;
+    const int u;
     long long i;
 } NHIterStateGraph;
 
@@ -48,3 +48,9 @@ inline void incr_nh_iter_graph(NHIterStateGraph* state) {
 inline int get_nh_iter_graph(NHIterStateGraph* state) {
     return state->g->E[state->i];
 }
+
+// inline void cleanup_nh_iter_graph(NHIterStateGraph* state) {} // Implemented by empty macro
+
+#ifdef GRAPH_TYPE_GRAPH
+#include "select_graph_type.h"
+#endif

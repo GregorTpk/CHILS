@@ -28,13 +28,24 @@ long long mwis_validate(graph *g, int *independent_set)
         if (!independent_set[u])
             continue;
 
-        cost += g->W[u];
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
-        {
-            int v = g->E[i];
-            if (independent_set[v])
+        // cost += g->W[u];
+        // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - easy
+        // {
+        //     int v = g->E[i];
+        //     if (independent_set[v])
+        //         return -1;
+        // }
+        // printf("iter nh in main.c::mwis_validate\n");
+        NHIterState state = init_nh_iter(g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state)) {
+            int v = get_nh_iter(&state);
+
+            if (independent_set[v]) {
+                cleanup_nh_iter(&state);
                 return -1;
+            }
         }
+        cleanup_nh_iter(&state);
     }
     return cost;
 }
