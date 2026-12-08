@@ -167,7 +167,7 @@ hypergraph *hypergraph_parse(FILE *f)
 //     for (int u = 0; u < g->n; u++)
 //     {
 //         fprintf(f, "%lld", g->W[u]);
-//         for (int i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+//         for (int i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
 //             fprintf(f, " %d", g->E[i] + 1);
 //         fprintf(f, "\n");
 //     }
@@ -210,7 +210,7 @@ int hypergraph_validate(hypergraph *hg)
     //     M += d_u;
 
     //     int first = 1;
-    //     for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+    //     for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
     //     {
     //         if (i < 0 || i >= g->m)
     //         {

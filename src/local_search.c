@@ -124,7 +124,7 @@ void local_search_add_vertex(graph *g, local_search *ls, int u)
         ls->queue_count++;
     }
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - medium - nested 0
     {
         int v = g->E[i];
         if (ls->independent_set[v])
@@ -160,7 +160,7 @@ void local_search_remove_vertex(graph *g, local_search *ls, int u)
         ls->queue_count++;
     }
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - medium - nested 1 (local_search_add_vertex)
     {
         int v = g->E[i];
         ls->adjacent_weight[v] -= g->W[u];
@@ -180,7 +180,7 @@ void local_search_lock_vertex(graph *g, local_search *ls, int u)
     ls->tabu[u]++;
     if (ls->independent_set[u])
     {
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
             ls->tabu[g->E[i]]++;
     }
 }
@@ -197,7 +197,7 @@ void local_search_unlock_vertex(graph *g, local_search *ls, int u)
     if (!ls->independent_set[u])
         return;
 
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
     {
         int v = g->E[i];
         ls->tabu[v]--;
@@ -216,7 +216,7 @@ void local_search_two_one(graph *g, local_search *ls, int u)
     assert(ls->independent_set[u] && !ls->tabu[u]);
 
     int adjacent_count = 0;
-    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+    for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
     {
         if (ls->tightness[g->E[i]] == 1 && !ls->tabu[g->E[i]])
             ls->temp[adjacent_count++] = g->E[i];
@@ -232,7 +232,7 @@ void local_search_two_one(graph *g, local_search *ls, int u)
         int v = ls->temp[i];
 
         int i1 = 0;
-        long long i2 = g->V[v]; // iterate neighborhood
+        long long i2 = g->V[v]; // iterate neighborhood - medium - earlier break, conditional increment
         while (i1 < adjacent_count && i2 < g->V[v + 1])
         {
             int w1 = ls->temp[i1], w2 = g->E[i2];
@@ -280,7 +280,7 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
     }
     else
     {
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
         {
             int v = g->E[i];
             if (ls->independent_set[v])
@@ -304,7 +304,7 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
         long long best = INT_MIN;
         int to_add, to_remove;
 
-        for (long long i = g->V[current]; i < g->V[current + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[current]; i < g->V[current + 1]; i++) // iterate neighborhood - medium - nested 0
         {
             int v = g->E[i];
             if (ls->tightness[v] > 2 || ls->mask[v] == 1 || ls->tabu[v] || g->W[v] < 1)
@@ -312,7 +312,7 @@ void local_search_aap(graph *g, local_search *ls, int u, int imp)
 
             int valid = 1, next = current;
 
-            for (long long j = g->V[v]; j < g->V[v + 1] && valid; j++) // iterate neighborhood
+            for (long long j = g->V[v]; j < g->V[v + 1] && valid; j++) // iterate neighborhood - medium - nested 1
             {
                 int w = g->E[j];
                 if (w == current)

@@ -184,7 +184,7 @@ void chils_construct_graph(api_data *d)
     for (int u = 0; u < d->n; u++)
     {
         int s = p;
-        for (long long i = V[u]; i < V[u + 1]; i++) // iterate neighborhood
+        for (long long i = V[u]; i < V[u + 1]; i++) // iterate neighborhood - easy
         {
             int v = E[i];
             if (u == v || (i > V[u] && v <= E[i - 1]))

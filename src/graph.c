@@ -117,7 +117,7 @@ void graph_store(FILE *f, graph *g)
     for (int u = 0; u < g->n; u++)
     {
         fprintf(f, "%lld", g->W[u]);
-        for (int i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (int i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
             fprintf(f, " %d", g->E[i] + 1);
         fprintf(f, "\n");
     }
@@ -157,7 +157,7 @@ int graph_validate(graph *g)
         M += d_u;
 
         int first = 1;
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
         {
             if (i < 0 || i >= g->m)
             {
@@ -238,7 +238,7 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
         RM[n] = u;
         n++;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
             if (Mask[g->E[i]]) // using E
                 m++;
     }
@@ -259,7 +259,7 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM)
         sg->W[FM[u]] = g->W[u];
         sg->V[FM[u]] = m;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
         {
             int v = g->E[i];
             if (!Mask[v])
@@ -290,7 +290,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
 
         n++;
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
             if (Mask[g->E[i]])
                 m++;
     }
@@ -330,7 +330,7 @@ void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long l
 
         sg->V[FM[u]] = m; // using V
 
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - no change
         {
             int v = g->E[i];
             if (!Mask[v])

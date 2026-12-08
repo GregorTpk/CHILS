@@ -29,7 +29,7 @@ long long mwis_validate(graph *g, int *independent_set)
             continue;
 
         cost += g->W[u];
-        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood
+        for (long long i = g->V[u]; i < g->V[u + 1]; i++) // iterate neighborhood - easy
         {
             int v = g->E[i];
             if (independent_set[v])

@@ -25,3 +25,26 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM);
 
 // Should be called inside parallel region
 void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long long *S1, long long *S2);
+
+typedef struct
+{
+    const graph* g;
+    int u;
+    long long i;
+} NHIterStateGraph;
+
+inline NHIterStateGraph init_nh_iter_graph(graph* g, int u) {
+    return (NHIterStateGraph){.g = g, .u = u, .i = g->V[u]};
+}
+
+inline char continue_nh_iter_graph(NHIterStateGraph* state) {
+    return (char)(state->i < state->g->V[state->u + 1]);
+}
+
+inline void incr_nh_iter_graph(NHIterStateGraph* state) {
+    state->i++;
+}
+
+inline int get_nh_iter_graph(NHIterStateGraph* state) {
+    return state->g->E[state->i];
+}
