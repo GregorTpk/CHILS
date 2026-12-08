@@ -3,6 +3,7 @@ SHELL = /usr/bin/env bash
 CC ?= gcc
 override CFLAGS += -std=gnu17 -O3 -march=native -I include -fopenmp -fPIC -DNDEBUG
 
+# OBJ_SHARED = graph.o hypergraph.o local_search.o chils_internal.o
 OBJ_SHARED = graph.o local_search.o chils_internal.o
 
 OBJ_CHILS = main.o $(OBJ_SHARED)
