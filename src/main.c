@@ -330,8 +330,71 @@ int main(int argc, char **argv)
     for (int i = 0; i < g->n; i++)
         solution[i] = 0;
 
+    vtx_t u = 83;
+    {
+        printf("Iterate graph\n");
+        NHIterState state = init_nh_iter(g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state))
+        {
+            int v = get_nh_iter(&state);
+            
+            printf("%d", v);
+            printf(" ");
+        }
+        cleanup_nh_iter(&state);
+        printf("\n");
+    }
+    
+    {
+        printf("Iterate hypergraph\n");
+        printf("%lld\n", hg->V[u]);
+        printf("%lld\n", hg->V[u+1]);
+        NHIterStateHypergraph state = init_nh_iter_hypergraph(hg, u); // iter nh new
+        for (long long i = 0; i < state.heap_size; i++) {
+            printf("%lld\t", state.heap[i].c);
+        }
+        printf("\n");
+        for (long long i = 0; i < state.heap_size; i++) {
+            printf("%d\t", state.heap[i].mi);
+        }
+        printf("\n");
+        for (long long i = 0; i < state.heap_size; i++) {
+            printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
+        }
+        printf("\n");
+
+        for (; continue_nh_iter_hypergraph(&state); incr_nh_iter_hypergraph(&state))
+        {
+            int v = get_nh_iter_hypergraph(&state);
+    
+            printf("%d", v);
+            printf(" ");
+
+            // printf("\n");
+            // for (long long i = 0; i < state.heap_size; i++) {
+            //     printf("%lld\t", state.heap[i].c);
+            // }
+            // printf("\n");
+            // for (long long i = 0; i < state.heap_size; i++) {
+            //     printf("%d\t", state.heap[i].mi);
+            // }
+            // printf("\n");
+            // for (long long i = 0; i < state.heap_size; i++) {
+            //     printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
+            // }
+            // printf("\n");
+            // printf("%d", v);
+            // printf("\n");
+        }
+        cleanup_nh_iter_hypergraph(&state);
+        printf("\n");
+    }
+
+
+
     if (run_chils > 1)
     {
+        // TODO: heap allocation for hypergraph
         if (num_threads > 0)
             omp_set_num_threads(num_threads);
 

@@ -13,6 +13,11 @@ typedef long long clique_t;
 typedef long long member_t;
 
 typedef struct {
+    clique_t c;     // Idx of clique
+    vtx_t mi;        // Idx of member of clique
+} CliqueIterator;
+
+typedef struct {
     vtx_t n;        // Number of vertices
     edge_t m;       // Number of edges
     clique_t C_count;
@@ -22,9 +27,14 @@ typedef struct {
     clique_t *CpV;
     vtx_t *VpC;
 
-    // int *E;      // Edgelist
     long long *W;   // Vertex weights
+
+    clique_t max_c_per_v;
+
+    CliqueIterator* heap;
 } hypergraph;
+
+void hypergraph_init(hypergraph* hg);
 
 hypergraph *hypergraph_parse(FILE *f);
 
@@ -42,27 +52,121 @@ void hypergraph_subgraph_par(hypergraph *hg, hypergraph *shg, int *Mask, int *RM
 typedef struct
 {
     const hypergraph* hg;
-    const int u;
-    long long i;
+    const vtx_t u;
+    clique_t heap_size;
+    CliqueIterator* heap;
 } NHIterStateHypergraph;
 
-inline NHIterStateHypergraph init_nh_iter_hypergraph(hypergraph* hg, int u) {
-    // return (NHIterStateHypergraph){.hg = hg, .u = u, .i = g->V[u]};
-    // TODO
+inline vtx_t heap_key(const hypergraph* hg, const CliqueIterator* c_it) {
+    return hg->VpC[hg->C[c_it->c] + c_it->mi];
+}
+inline void heap_swap(CliqueIterator* heap, const long long i, const long long j) {
+    clique_t temp_c = heap[i].c;
+    vtx_t temp_mi = heap[i].mi;
+    heap[i].c = heap[j].c;
+    heap[i].mi = heap[j].mi;
+    heap[j].c = temp_c;
+    heap[j].mi = temp_mi;
+}
+inline long long heap_parent(const long long i) {
+    return (i - 1)/2;
+}
+inline long long heap_left(const long long i) {
+    return 2*i + 1;
+}
+inline long long heap_right(const long long i) {
+    return 2*i + 2;
+}
+static inline void heap_heapify(const hypergraph* hg, CliqueIterator* heap, clique_t heap_size, clique_t ci) {
+    do {
+        // printf("\theapify at %lld\n", ci);
+        clique_t min = ci;
+        vtx_t key = heap_key(hg, &heap[ci]);
+        long long child = heap_left(ci);
+        // printf("\tcheck left\n");
+        if (child < heap_size && heap_key(hg, &heap[child]) < key) {
+            // printf("\tleft swap\n");
+            min = child;
+            key = heap_key(hg, &heap[child]);
+        }
+        child = heap_right(ci);
+        // printf("\tcheck right\n");
+        if (child < heap_size && heap_key(hg, &heap[child]) < key) {
+            // printf("\tright swap\n");
+            min = child;
+            key = heap_key(hg, &heap[child]);
+        }
+        if (min == ci) {
+            // printf("\tno swap\n");
+            break;
+        }
+        heap_swap(heap, ci, min);
+        ci = min;
+    } while (1);
 }
 
-inline char continue_nh_iter_hypergraph(NHIterStateHypergraph* state) {
-    // TODO
+static inline NHIterStateHypergraph init_nh_iter_hypergraph(hypergraph* hg, const vtx_t u) {
+    clique_t c_count = hg->V[u + 1] - hg->V[u];
+    CliqueIterator* heap = hg->heap;
+    // Build heap
+    for (clique_t ci = 0; ci < c_count; ci++) {
+        vtx_t mi;
+        if (hg->VpC[hg->C[hg->CpV[hg->V[u] + ci]]] == u) { // assumes that clique size is > 1!
+            mi = 1;
+        } else {
+            mi = 0;
+        }
+        hg->heap[ci] = (CliqueIterator){.c = hg->CpV[hg->V[u] + ci], .mi = mi};
+    }
+    // printf("Heap before heapify\n");
+    for (long long i = 0; i < c_count; i++) {
+        // printf("(%lld, %d) ", hg->heap[i].c, hg->heap[i].mi);
+    }
+    // printf("\n");
+    for (clique_t ci = c_count/2 - 1; ci >= 0; ci--) {
+        // printf("build at %lld\n", ci);
+        // Heapify
+        heap_heapify(hg, hg->heap, c_count, ci);
+    }
+    return (NHIterStateHypergraph){.hg = hg, .u = u, .heap_size = c_count, .heap = heap};
 }
 
-inline void incr_nh_iter_hypergraph(NHIterStateHypergraph* state) {
-    // TODO
+static inline char continue_nh_iter_hypergraph(const NHIterStateHypergraph* state) {
+    return state->heap_size > 0;
+    // return state->heap[0].mi < state->hg->C[state->heap[0].c + 1] - state->hg->C[state->heap[0].c];
 }
 
-inline int get_nh_iter_hypergraph(NHIterStateHypergraph* state) {
-    // TODO
+static inline vtx_t get_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    return state->hg->VpC[state->hg->C[state->heap[0].c] + state->heap[0].mi];
 }
 
-inline void cleanup_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+static inline void incr_nh_iter_hypergraph(NHIterStateHypergraph* state) {
+    vtx_t prev_v = get_nh_iter_hypergraph(state);
+
+    do {
+        state->heap_size--;
+        // if (state->heap_size > 0) {
+        heap_swap(state->heap, 0, state->heap_size);
+        heap_heapify(state->hg, state->heap, state->heap_size, 0);
+
+        CliqueIterator* c_it = state->heap + state->heap_size;
+
+        c_it->mi++;
+        if (c_it->mi < state->hg->C[c_it->c + 1] - state->hg->C[c_it->c]) {
+            // Clique not exhausted, reinsert
+            clique_t ci = state->heap_size;
+            state->heap_size++;
+            clique_t parent = heap_parent(ci);
+            while (ci > 0 && heap_key(state->hg, state->heap + parent) > heap_key(state->hg, state->heap + ci)) {
+                heap_swap(state->heap, ci, parent);
+                ci = parent;
+                parent = heap_parent(ci);
+            }
+        }
+        // }
+    } while (continue_nh_iter_hypergraph(state) && (get_nh_iter_hypergraph(state) == state->u || get_nh_iter_hypergraph(state) == prev_v));
+}
+
+static inline void cleanup_nh_iter_hypergraph(NHIterStateHypergraph* state) {
     // TODO
 }

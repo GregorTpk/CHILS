@@ -26,6 +26,19 @@ static inline int graph_compare(const void *a, const void *b)
     return (*(int *)a - *(int *)b);
 }
 
+void hypergraph_init(hypergraph* hg) {
+    hg->max_c_per_v = 0;
+    for (vtx_t u = 0; u < hg->n; u++) {
+        clique_t ccount = hg->V[u+1] - hg->V[u];
+        if (ccount > hg->max_c_per_v) {
+            hg->max_c_per_v = ccount;
+        }
+    }
+
+    printf("malloc with size %lld\n", hg->max_c_per_v);
+    hg->heap = malloc(sizeof(CliqueIterator) * hg->max_c_per_v);
+}
+
 // graph_name store_weights store_csr_edges repr_desc
 // n m C_count total_memberships [E_size]
 // V
@@ -161,6 +174,9 @@ hypergraph *hypergraph_parse(FILE *f)
     *hg = (hypergraph){.n = n, .m = m, .C_count = C_count, .total_memberships = total_memberships,
         .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W};
 
+
+    hypergraph_init(hg);
+
     return hg;
 }
 
@@ -187,6 +203,7 @@ void hypergraph_free(hypergraph *hg)
     free(hg->CpV);
     free(hg->VpC);
     free(hg->W);
+    free(hg->heap);
 
     free(hg);
 }
