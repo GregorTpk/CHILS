@@ -1,6 +1,9 @@
 #pragma once
+#ifndef LOCAL_SEARCH_HH
+#define LOCAL_SEARCH_HH
 
 #include "graph.h"
+#include "hypergraph.h"
 
 typedef struct
 {
@@ -28,11 +31,11 @@ typedef struct
     unsigned int seed;
 } local_search;
 
-local_search *local_search_init(graph *g, unsigned int seed);
+// local_search *local_search_init(graph *g, unsigned int seed);
 
 void local_search_free(local_search *ls);
 
-void local_search_reset(graph *g, local_search *ls);
+// void local_search_reset(graph *g, local_search *ls);
 
 void local_search_in_order_solution(graph *g, local_search *ls);
 
@@ -77,3 +80,27 @@ static inline int my_rand_r(unsigned int *seed)
 
     return result;
 }
+
+#define LOCAL_SEARCH_GRAPH_NAME graph
+#define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_GRAPH
+#include "local_search_templ.h"
+#undef LOCAL_SEARCH_GRAPH_NAME
+#undef LOCAL_SEARCH_GRAPH_ID
+#define LOCAL_SEARCH_GRAPH_NAME hypergraph
+#define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_HYPERGRAPH
+#include "local_search_templ.h"
+#undef LOCAL_SEARCH_GRAPH_NAME
+#undef LOCAL_SEARCH_GRAPH_ID
+
+#define local_search_init(g, seed) _Generic((g),    \
+    graph*: graph_local_search_init,                \
+    hypergraph*: hypergraph_local_search_init       \
+)(g, seed)
+
+
+#define local_search_reset(g, ls) _Generic((g),     \
+    graph*: graph_local_search_reset,               \
+    hypergraph*: hypergraph_local_search_reset      \
+)(g, ls)
+
+#endif

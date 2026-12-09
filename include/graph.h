@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <signal.h>
 
+#define GRAPH_ID_GRAPH 1
+
 extern volatile sig_atomic_t keep_running;
 
 typedef struct

@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <signal.h>
 
+#define GRAPH_ID_HYPERGRAPH 2
+
 extern volatile sig_atomic_t keep_running;
 
 typedef int vtx_t;

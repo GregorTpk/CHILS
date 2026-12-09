@@ -10,33 +10,16 @@
 #define AAP_LIMIT (1 << 19)
 #define DEFAULT_QUEUE_SIZE 32
 
-local_search *local_search_init(graph *g, unsigned int seed)
-{
-    local_search *ls = malloc(sizeof(local_search));
-
-    ls->independent_set = malloc(sizeof(int) * g->n);
-
-    ls->queue = malloc(sizeof(int) * g->n);
-    ls->in_queue = malloc(sizeof(int) * g->n);
-    ls->prev_queue = malloc(sizeof(int) * g->n);
-    ls->in_prev_queue = malloc(sizeof(int) * g->n);
-
-    ls->max_queue = DEFAULT_QUEUE_SIZE;
-    ls->adjacent_weight = malloc(sizeof(long long) * g->n);
-    ls->tabu = malloc(sizeof(int) * g->n);
-    ls->tightness = malloc(sizeof(int) * g->n);
-    ls->temp = malloc(sizeof(int) * g->n * 2);
-    ls->mask = malloc(sizeof(int) * g->n);
-
-    ls->log_alloc = g->n;
-    ls->log = malloc(sizeof(int) * ls->log_alloc);
-
-    ls->seed = seed;
-
-    local_search_reset(g, ls);
-
-    return ls;
-}
+#define LOCAL_SEARCH_GRAPH_NAME graph
+#define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_GRAPH
+#include "local_search_templ.c"
+#undef LOCAL_SEARCH_GRAPH_NAME
+#undef LOCAL_SEARCH_GRAPH_ID
+#define LOCAL_SEARCH_GRAPH_NAME hypergraph
+#define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_HYPERGRAPH
+#include "local_search_templ.c"
+#undef LOCAL_SEARCH_GRAPH_NAME
+#undef LOCAL_SEARCH_GRAPH_ID
 
 void local_search_free(local_search *ls)
 {
@@ -61,34 +44,6 @@ void local_search_free(local_search *ls)
     free(ls);
 }
 
-void local_search_reset(graph *g, local_search *ls)
-{
-    ls->cost = 0;
-    ls->size = 0;
-    ls->time = 0.0;
-    ls->time_ref = omp_get_wtime();
-
-    ls->queue_count = g->n;
-
-    ls->log_count = 0;
-    ls->log_enabled = 0;
-
-    for (int u = 0; u < g->n; u++)
-    {
-        ls->independent_set[u] = 0;
-        ls->queue[u] = u;
-        ls->in_queue[u] = 1;
-        ls->prev_queue[u] = 0;
-        ls->in_prev_queue[u] = 0;
-
-        ls->adjacent_weight[u] = 0;
-        ls->tabu[u] = 0;
-        ls->tightness[u] = 0;
-        ls->temp[u] = 0;
-        ls->mask[u] = 0;
-    }
-}
-
 static inline void local_search_shuffle(int *list, int n, unsigned int *seed)
 {
     for (int i = 0; i < n - 1; i++)
@@ -100,7 +55,7 @@ static inline void local_search_shuffle(int *list, int n, unsigned int *seed)
     }
 }
 
-void local_search_in_order_solution(graph *g, local_search *ls)
+void local_search_in_order_solution(graph *g, local_search *ls) // used on d_core
 {
     for (int u = 0; u < g->n; u++)
     {
@@ -109,7 +64,7 @@ void local_search_in_order_solution(graph *g, local_search *ls)
     }
 }
 
-void local_search_add_vertex(graph *g, local_search *ls, int u)
+void local_search_add_vertex(graph *g, local_search *ls, int u) // used on main, d_core
 {
     assert(!ls->independent_set[u] && !ls->tabu[u]);
 
@@ -148,7 +103,7 @@ void local_search_add_vertex(graph *g, local_search *ls, int u)
     cleanup_nh_iter(&state);
 }
 
-void local_search_remove_vertex(graph *g, local_search *ls, int u)
+void local_search_remove_vertex(graph *g, local_search *ls, int u) // used on d_core
 {
     assert(ls->independent_set[u] && !ls->tabu[u]);
 
@@ -265,7 +220,7 @@ void local_search_unlock_vertex(graph *g, local_search *ls, int u)
     cleanup_nh_iter(&state);
 }
 
-void local_search_two_one(graph *g, local_search *ls, int u)
+void local_search_two_one(graph *g, local_search *ls, int u) // used on d_core
 {
     assert(ls->independent_set[u] && !ls->tabu[u]);
 
@@ -566,7 +521,7 @@ static inline void local_search_swap(int **a, int **b)
     *b = t;
 }
 
-void local_search_greedy(graph *g, local_search *ls)
+void local_search_greedy(graph *g, local_search *ls) // used on d_core
 {
     local_search_shuffle(ls->queue, ls->queue_count, &ls->seed);
 
@@ -650,7 +605,7 @@ void local_search_perturbe(graph *g, local_search *ls)
     }
 }
 
-void local_search_explore(graph *g, local_search *ls, double tl, long long il, int verbose)
+void local_search_explore(graph *g, local_search *ls, double tl, long long il, int verbose) // used on d_core
 {
     long long best = ls->cost, c = 0;
 
