@@ -51,8 +51,4 @@ inline int get_nh_iter_graph(NHIterStateGraph* state) {
     return state->g->E[state->i];
 }
 
-// inline void cleanup_nh_iter_graph(NHIterStateGraph* state) {} // Implemented by empty macro
-
-#ifdef GRAPH_TYPE_GRAPH
-#include "select_graph_type.h"
-#endif
+inline void cleanup_nh_iter_graph(NHIterStateGraph* state) {}

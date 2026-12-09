@@ -66,7 +66,3 @@ inline int get_nh_iter_hypergraph(NHIterStateHypergraph* state) {
 inline void cleanup_nh_iter_hypergraph(NHIterStateHypergraph* state) {
     // TODO
 }
-
-#ifdef GRAPH_TYPE_HYPERGRAPH
-#include "select_graph_type.h"
-#endif
