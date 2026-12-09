@@ -57,11 +57,11 @@ static inline void local_search_swap(int **a, int **b)
 #include "local_search_templ.c"
 #undef LOCAL_SEARCH_GRAPH_NAME
 #undef LOCAL_SEARCH_GRAPH_ID
-// #define LOCAL_SEARCH_GRAPH_NAME hypergraph
-// #define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_HYPERGRAPH
-// #include "local_search_templ.c"
-// #undef LOCAL_SEARCH_GRAPH_NAME
-// #undef LOCAL_SEARCH_GRAPH_ID
+#define LOCAL_SEARCH_GRAPH_NAME hypergraph
+#define LOCAL_SEARCH_GRAPH_ID GRAPH_ID_HYPERGRAPH
+#include "local_search_templ.c"
+#undef LOCAL_SEARCH_GRAPH_NAME
+#undef LOCAL_SEARCH_GRAPH_ID
 
 
 #undef MAX_GUESS

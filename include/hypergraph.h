@@ -32,6 +32,7 @@ typedef struct {
     clique_t max_c_per_v;
 
     CliqueIterator* heap;
+    int heap_idx;
 } hypergraph;
 
 void hypergraph_init(hypergraph* hg);
@@ -51,7 +52,7 @@ void hypergraph_subgraph_par(hypergraph *hg, hypergraph *shg, int *Mask, int *RM
 
 typedef struct
 {
-    const hypergraph* hg;
+    hypergraph* hg;
     const vtx_t u;
     clique_t heap_size;
     CliqueIterator* heap;
@@ -107,7 +108,7 @@ static inline void heap_heapify(const hypergraph* hg, CliqueIterator* heap, cliq
 
 static inline NHIterStateHypergraph init_nh_iter_hypergraph(hypergraph* hg, const vtx_t u) {
     clique_t c_count = hg->V[u + 1] - hg->V[u];
-    CliqueIterator* heap = hg->heap;
+    CliqueIterator* heap = hg->heap + (hg->max_c_per_v * (hg->heap_idx++)); // TODO very crude memory handling...
     // Build heap
     for (clique_t ci = 0; ci < c_count; ci++) {
         vtx_t mi;
@@ -116,17 +117,17 @@ static inline NHIterStateHypergraph init_nh_iter_hypergraph(hypergraph* hg, cons
         } else {
             mi = 0;
         }
-        hg->heap[ci] = (CliqueIterator){.c = hg->CpV[hg->V[u] + ci], .mi = mi};
+        heap[ci] = (CliqueIterator){.c = hg->CpV[hg->V[u] + ci], .mi = mi};
     }
     // printf("Heap before heapify\n");
     for (long long i = 0; i < c_count; i++) {
-        // printf("(%lld, %d) ", hg->heap[i].c, hg->heap[i].mi);
+        // printf("(%lld, %d) ", heap[i].c, heap[i].mi);
     }
     // printf("\n");
     for (clique_t ci = c_count/2 - 1; ci >= 0; ci--) {
         // printf("build at %lld\n", ci);
         // Heapify
-        heap_heapify(hg, hg->heap, c_count, ci);
+        heap_heapify(hg, heap, c_count, ci);
     }
     return (NHIterStateHypergraph){.hg = hg, .u = u, .heap_size = c_count, .heap = heap};
 }
@@ -168,5 +169,5 @@ static inline void incr_nh_iter_hypergraph(NHIterStateHypergraph* state) {
 }
 
 static inline void cleanup_nh_iter_hypergraph(NHIterStateHypergraph* state) {
-    // TODO
+    state->hg->heap_idx--;
 }

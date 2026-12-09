@@ -39,16 +39,16 @@ long long mwis_validate(graph *g, int *independent_set)
         //         return -1;
         // }
         // printf("iter nh in main.c::mwis_validate\n");
-        NHIterState state = init_nh_iter(g, u); // iter nh new
-        for (; continue_nh_iter(&state); incr_nh_iter(&state)) {
-            int v = get_nh_iter(&state);
+        NHIterStateGraph state = init_nh_iter_graph(g, u); // iter nh new
+        for (; continue_nh_iter_graph(&state); incr_nh_iter_graph(&state)) {
+            int v = get_nh_iter_graph(&state);
 
             if (independent_set[v]) {
-                cleanup_nh_iter(&state);
+                cleanup_nh_iter_graph(&state);
                 return -1;
             }
         }
-        cleanup_nh_iter(&state);
+        cleanup_nh_iter_graph(&state);
     }
     return cost;
 }
@@ -330,67 +330,65 @@ int main(int argc, char **argv)
     for (int i = 0; i < g->n; i++)
         solution[i] = 0;
 
-    vtx_t u = 83;
-    {
-        printf("Iterate graph\n");
-        NHIterState state = init_nh_iter(g, u); // iter nh new
-        for (; continue_nh_iter(&state); incr_nh_iter(&state))
-        {
-            int v = get_nh_iter(&state);
+    // vtx_t u = 83;
+    // {
+    //     printf("Iterate graph\n");
+    //     NHIterState state = init_nh_iter(g, u); // iter nh new
+    //     for (; continue_nh_iter(&state); incr_nh_iter(&state))
+    //     {
+    //         int v = get_nh_iter(&state);
             
-            printf("%d", v);
-            printf(" ");
-        }
-        cleanup_nh_iter(&state);
-        printf("\n");
-    }
+    //         printf("%d", v);
+    //         printf(" ");
+    //     }
+    //     cleanup_nh_iter(&state);
+    //     printf("\n");
+    // }
     
-    {
-        printf("Iterate hypergraph\n");
-        printf("%lld\n", hg->V[u]);
-        printf("%lld\n", hg->V[u+1]);
-        NHIterStateHypergraph state = init_nh_iter_hypergraph(hg, u); // iter nh new
-        for (long long i = 0; i < state.heap_size; i++) {
-            printf("%lld\t", state.heap[i].c);
-        }
-        printf("\n");
-        for (long long i = 0; i < state.heap_size; i++) {
-            printf("%d\t", state.heap[i].mi);
-        }
-        printf("\n");
-        for (long long i = 0; i < state.heap_size; i++) {
-            printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
-        }
-        printf("\n");
+    // {
+    //     printf("Iterate hypergraph\n");
+    //     printf("%lld\n", hg->V[u]);
+    //     printf("%lld\n", hg->V[u+1]);
+    //     NHIterStateHypergraph state = init_nh_iter_hypergraph(hg, u); // iter nh new
+    //     for (long long i = 0; i < state.heap_size; i++) {
+    //         printf("%lld\t", state.heap[i].c);
+    //     }
+    //     printf("\n");
+    //     for (long long i = 0; i < state.heap_size; i++) {
+    //         printf("%d\t", state.heap[i].mi);
+    //     }
+    //     printf("\n");
+    //     for (long long i = 0; i < state.heap_size; i++) {
+    //         printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
+    //     }
+    //     printf("\n");
 
-        for (; continue_nh_iter_hypergraph(&state); incr_nh_iter_hypergraph(&state))
-        {
-            int v = get_nh_iter_hypergraph(&state);
+    //     for (; continue_nh_iter_hypergraph(&state); incr_nh_iter_hypergraph(&state))
+    //     {
+    //         int v = get_nh_iter_hypergraph(&state);
     
-            printf("%d", v);
-            printf(" ");
+    //         printf("%d", v);
+    //         printf(" ");
 
-            // printf("\n");
-            // for (long long i = 0; i < state.heap_size; i++) {
-            //     printf("%lld\t", state.heap[i].c);
-            // }
-            // printf("\n");
-            // for (long long i = 0; i < state.heap_size; i++) {
-            //     printf("%d\t", state.heap[i].mi);
-            // }
-            // printf("\n");
-            // for (long long i = 0; i < state.heap_size; i++) {
-            //     printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
-            // }
-            // printf("\n");
-            // printf("%d", v);
-            // printf("\n");
-        }
-        cleanup_nh_iter_hypergraph(&state);
-        printf("\n");
-    }
-
-
+    //         // printf("\n");
+    //         // for (long long i = 0; i < state.heap_size; i++) {
+    //         //     printf("%lld\t", state.heap[i].c);
+    //         // }
+    //         // printf("\n");
+    //         // for (long long i = 0; i < state.heap_size; i++) {
+    //         //     printf("%d\t", state.heap[i].mi);
+    //         // }
+    //         // printf("\n");
+    //         // for (long long i = 0; i < state.heap_size; i++) {
+    //         //     printf("%d\t", hg->VpC[hg->C[state.heap[i].c] + state.heap[i].mi]);
+    //         // }
+    //         // printf("\n");
+    //         // printf("%d", v);
+    //         // printf("\n");
+    //     }
+    //     cleanup_nh_iter_hypergraph(&state);
+    //     printf("\n");
+    // }
 
     if (run_chils > 1)
     {
@@ -453,12 +451,12 @@ int main(int argc, char **argv)
     }
     else
     {
-        local_search *ls = local_search_init(g, seed);
+        local_search *ls = local_search_init(var_g, seed);
 
         if (initial_solution != NULL)
             for (int u = 0; u < g->n; u++)
                 if (initial_solution[u])
-                    local_search_add_vertex(g, ls, u);
+                    local_search_add_vertex(var_g, ls, u);
 
         ls->max_queue = max_queue;
 
@@ -466,16 +464,16 @@ int main(int argc, char **argv)
 
         if (blocked)
         {
-            local_search_explore(g, ls, t10, i10, verbose);
+            local_search_explore(var_g, ls, t10, i10, verbose);
             w10 = mwis_validate(g, ls->independent_set);
-            local_search_explore(g, ls, t50, i50, verbose);
+            local_search_explore(var_g, ls, t50, i50, verbose);
             w50 = mwis_validate(g, ls->independent_set);
-            local_search_explore(g, ls, t100, i100, verbose);
+            local_search_explore(var_g, ls, t100, i100, verbose);
             w100 = mwis_validate(g, ls->independent_set);
         }
         else
         {
-            local_search_explore(g, ls, timeout, il, verbose);
+            local_search_explore(var_g, ls, timeout, il, verbose);
             w100 = mwis_validate(g, ls->independent_set);
         }
 

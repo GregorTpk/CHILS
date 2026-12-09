@@ -36,7 +36,7 @@ void hypergraph_init(hypergraph* hg) {
     }
 
     printf("malloc with size %lld\n", hg->max_c_per_v);
-    hg->heap = malloc(sizeof(CliqueIterator) * hg->max_c_per_v);
+    hg->heap = malloc(sizeof(CliqueIterator) * 2 * hg->max_c_per_v);
 }
 
 // graph_name store_weights store_csr_edges repr_desc
@@ -172,7 +172,7 @@ hypergraph *hypergraph_parse(FILE *f)
 
     hypergraph *hg = malloc(sizeof(hypergraph));
     *hg = (hypergraph){.n = n, .m = m, .C_count = C_count, .total_memberships = total_memberships,
-        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W};
+        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W, .heap_idx = 0};
 
 
     hypergraph_init(hg);
