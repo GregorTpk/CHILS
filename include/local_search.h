@@ -4,6 +4,7 @@
 
 #include "graph.h"
 #include "hypergraph.h"
+#include "select_graph_type.h"
 
 typedef struct
 {

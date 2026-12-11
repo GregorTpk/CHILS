@@ -23,37 +23,29 @@ void handle_stop(int sig)
     keep_running = 0;
 }
 
-long long mwis_validate(graph *g, int *independent_set)
+long long mwis_validate(graph_t *var_g, int *independent_set)
 {
     long long cost = 0;
-    for (int u = 0; u < g->n; u++)
+    for (int u = 0; u < var_g->n; u++)
     {
         if (!independent_set[u])
             continue;
 
-        // cost += g->W[u];
-        // for (long long i = g->V[u]; i < g->V[u + 1]; i++) // - easy
-        // {
-        //     int v = g->E[i];
-        //     if (independent_set[v])
-        //         return -1;
-        // }
-        // printf("iter nh in main.c::mwis_validate\n");
-        NHIterStateGraph state = init_nh_iter_graph(g, u); // iter nh new
-        for (; continue_nh_iter_graph(&state); incr_nh_iter_graph(&state)) {
-            int v = get_nh_iter_graph(&state);
+        NHIterState state = init_nh_iter(var_g, u); // iter nh new
+        for (; continue_nh_iter(&state); incr_nh_iter(&state)) {
+            int v = get_nh_iter(&state);
 
             if (independent_set[v]) {
-                cleanup_nh_iter_graph(&state);
+                cleanup_nh_iter(&state);
                 return -1;
             }
         }
-        cleanup_nh_iter_graph(&state);
+        cleanup_nh_iter(&state);
     }
     return cost;
 }
 
-int *mwis_parse_solution(graph *g, const char *path, long long *cost)
+int *mwis_parse_solution(graph_t *var_g, const char *path, long long *cost)
 {
     FILE *f = fopen(path, "r");
     if (f == NULL)
@@ -62,15 +54,15 @@ int *mwis_parse_solution(graph *g, const char *path, long long *cost)
         exit(1);
     }
 
-    int *I = malloc(sizeof(int) * g->n);
-    for (int i = 0; i < g->n; i++)
+    int *I = malloc(sizeof(int) * var_g->n);
+    for (int i = 0; i < var_g->n; i++)
         I[i] = 0;
 
     int u = 0;
     while (fscanf(f, "%d", &u) != EOF)
         I[u - 1] = 1;
 
-    *cost = mwis_validate(g, I);
+    *cost = mwis_validate(var_g, I);
     if (*cost < 0)
     {
         fprintf(stderr, "Initial solution is not valid\n");
@@ -81,7 +73,7 @@ int *mwis_parse_solution(graph *g, const char *path, long long *cost)
     return I;
 }
 
-void mwis_populate_solutions(graph *g, chils *c, const char *dir_path, int verbose)
+void mwis_populate_solutions(graph_t *var_g, chils *c, const char *dir_path, int verbose)
 {
     DIR *dir = opendir(dir_path);
     if (dir == NULL)
@@ -104,14 +96,14 @@ void mwis_populate_solutions(graph *g, chils *c, const char *dir_path, int verbo
         snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
 
         long long cost = 0;
-        int *I = mwis_parse_solution(g, path, &cost);
+        int *I = mwis_parse_solution(var_g, path, &cost);
 
         if (verbose)
         {
             printf("Solution %2d: %lld\n", i, cost);
         }
 
-        chils_set_solution(g, c, i, I);
+        chils_set_solution(var_g, c, i, I);
 
         free(I);
         i++;
@@ -235,6 +227,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "Unable to open file %s\n", graph_path);
         return 1;
     }
+    #ifdef GRAPH_TYPE_GRAPH
     graph *g = graph_parse(f);
     fclose(f);
     if (!graph_validate(g))
@@ -242,7 +235,10 @@ int main(int argc, char **argv)
         fprintf(stderr, "Errors in input graph\n");
         return 1;
     }
+    graph_t* var_g = g;
+    #endif
     
+    #ifdef GRAPH_TYPE_HYPERGRAPH
     FILE *f_hg = fopen(hypergraph_path, "r");
     if (f_hg == NULL)
     {
@@ -256,20 +252,16 @@ int main(int argc, char **argv)
         fprintf(stderr, "Errors in input hypergraph\n");
         return 1;
     }
-
-    #ifdef GRAPH_TYPE_GRAPH
-    graph_t* var_g = g;
-    #endif
-    #ifdef GRAPH_TYPE_HYPERGRAPH
     graph_t* var_g = hg;
     #endif
+
     
     int *initial_solution = NULL;
     long long initial_solution_weight = 0;
 
     if (initial_solution_path != NULL)
     {
-        initial_solution = mwis_parse_solution(g, initial_solution_path, &initial_solution_weight);
+        initial_solution = mwis_parse_solution(var_g, initial_solution_path, &initial_solution_weight);
     }
 
     int path_offset = 0, path_end = 0;
@@ -291,8 +283,8 @@ int main(int argc, char **argv)
             printf("Blocked mode\n");
 
         printf("Input: \t\t\t%s\n", graph_path + path_offset);
-        printf("Vertices: \t\t%d\n", g->n);
-        printf("Edges: \t\t\t%lld\n", g->m / 2);
+        printf("Vertices: \t\t%d\n", var_g->n);
+        printf("Edges: \t\t\t%lld\n", var_g->m / 2);
         printf("Seed: \t\t\t%u\n", seed);
         if (solution_path != NULL)
             printf("Output: \t\t%s\n", solution_path);
@@ -326,8 +318,8 @@ int main(int argc, char **argv)
     long long c10 = cl / 10ll, c50 = (cl / 10ll) * 4, c100 = (cl / 10ll) * 5;
     long long i10 = il / 10ll, i50 = (il / 10ll) * 4, i100 = (il / 10ll) * 5;
 
-    int *solution = malloc(sizeof(int) * g->n);
-    for (int i = 0; i < g->n; i++)
+    int *solution = malloc(sizeof(int) * var_g->n);
+    for (int i = 0; i < var_g->n; i++)
         solution[i] = 0;
 
     // vtx_t u = 83;
@@ -392,69 +384,69 @@ int main(int argc, char **argv)
 
     if (run_chils > 1)
     {
-        // TODO: heap allocation for hypergraph
-        if (num_threads > 0)
-            omp_set_num_threads(num_threads);
+        // // TODO: heap allocation for hypergraph
+        // if (num_threads > 0)
+        //     omp_set_num_threads(num_threads);
 
-        int nt = omp_get_max_threads();
+        // int nt = omp_get_max_threads();
 
-        if (nt > run_chils)
-            omp_set_num_threads(run_chils);
+        // if (nt > run_chils)
+        //     omp_set_num_threads(run_chils);
 
-        chils *c = chils_init(g, run_chils, seed);
-        c->step_time = step;
-        c->step_count = il;
+        // chils *c = chils_init(g, run_chils, seed);
+        // c->step_time = step;
+        // c->step_count = il;
 
-        if (initial_solution != NULL)
-        {
-            for (int i = 1; i < c->p; i++)
-                chils_set_solution(g, c, i, initial_solution);
-        }
-        if (initial_solution_folder_path != NULL)
-        {
-            mwis_populate_solutions(g, c, initial_solution_folder_path, verbose);
-        }
+        // if (initial_solution != NULL)
+        // {
+        //     for (int i = 1; i < c->p; i++)
+        //         chils_set_solution(g, c, i, initial_solution);
+        // }
+        // if (initial_solution_folder_path != NULL)
+        // {
+        //     mwis_populate_solutions(g, c, initial_solution_folder_path, verbose);
+        // }
 
-        for (int i = 0; i < run_chils; i++)
-        {
-            c->LS[i]->max_queue = max_queue + (4 * i);
-            c->LS_core[i]->max_queue = max_queue + (4 * i);
-        }
+        // for (int i = 0; i < run_chils; i++)
+        // {
+        //     c->LS[i]->max_queue = max_queue + (4 * i);
+        //     c->LS_core[i]->max_queue = max_queue + (4 * i);
+        // }
 
-        double start = omp_get_wtime();
+        // double start = omp_get_wtime();
 
-        if (blocked)
-        {
-            chils_run(g, c, t10, c10, verbose);
-            w10 = mwis_validate(g, chils_get_best_independent_set(c));
-            chils_run(g, c, t50, c50, verbose);
-            w50 = mwis_validate(g, chils_get_best_independent_set(c));
-            chils_run(g, c, t100, c100, verbose);
-            w100 = mwis_validate(g, chils_get_best_independent_set(c));
-        }
-        else
-        {
-            chils_run(g, c, timeout, cl, verbose);
-            w100 = mwis_validate(g, chils_get_best_independent_set(c));
-        }
+        // if (blocked)
+        // {
+        //     chils_run(g, c, t10, c10, verbose);
+        //     w10 = mwis_validate(g, chils_get_best_independent_set(c));
+        //     chils_run(g, c, t50, c50, verbose);
+        //     w50 = mwis_validate(g, chils_get_best_independent_set(c));
+        //     chils_run(g, c, t100, c100, verbose);
+        //     w100 = mwis_validate(g, chils_get_best_independent_set(c));
+        // }
+        // else
+        // {
+        //     chils_run(g, c, timeout, cl, verbose);
+        //     w100 = mwis_validate(g, chils_get_best_independent_set(c));
+        // }
 
-        double end = omp_get_wtime();
-        t_total = end - start;
+        // double end = omp_get_wtime();
+        // t_total = end - start;
 
-        tb = c->time;
+        // tb = c->time;
 
-        int *best = chils_get_best_independent_set(c);
-        for (int i = 0; i < g->n; i++)
-            solution[i] = best[i];
+        // int *best = chils_get_best_independent_set(c);
+        // for (int i = 0; i < g->n; i++)
+        //     solution[i] = best[i];
 
-        chils_free(c);
+        // chils_free(c);
     }
     else
     {
         local_search *ls = local_search_init(var_g, seed);
 
         if (initial_solution != NULL)
-            for (int u = 0; u < g->n; u++)
+            for (int u = 0; u < var_g->n; u++)
                 if (initial_solution[u])
                     local_search_add_vertex(var_g, ls, u);
 
@@ -465,16 +457,16 @@ int main(int argc, char **argv)
         if (blocked)
         {
             local_search_explore(var_g, ls, t10, i10, verbose);
-            w10 = mwis_validate(g, ls->independent_set);
+            w10 = mwis_validate(var_g, ls->independent_set);
             local_search_explore(var_g, ls, t50, i50, verbose);
-            w50 = mwis_validate(g, ls->independent_set);
+            w50 = mwis_validate(var_g, ls->independent_set);
             local_search_explore(var_g, ls, t100, i100, verbose);
-            w100 = mwis_validate(g, ls->independent_set);
+            w100 = mwis_validate(var_g, ls->independent_set);
         }
         else
         {
             local_search_explore(var_g, ls, timeout, il, verbose);
-            w100 = mwis_validate(g, ls->independent_set);
+            w100 = mwis_validate(var_g, ls->independent_set);
         }
 
         double end = omp_get_wtime();
@@ -482,7 +474,7 @@ int main(int argc, char **argv)
 
         tb = ls->time;
 
-        for (int i = 0; i < g->n; i++)
+        for (int i = 0; i < var_g->n; i++)
             solution[i] = ls->independent_set[i];
 
         local_search_free(ls);
@@ -490,10 +482,10 @@ int main(int argc, char **argv)
 
     if (blocked)
         printf("%s,%d,%lld,%lld,%lld,%lld,%.4lf,%.4lf\n", graph_path + path_offset,
-               g->n, g->m / 2, w10, w50, w100, tb, t_total);
+               var_g->n, var_g->m / 2, w10, w50, w100, tb, t_total);
     else
         printf("%s,%d,%lld,%lld,%.4lf,%.4lf\n", graph_path + path_offset,
-               g->n, g->m / 2, w100, tb, t_total);
+               var_g->n, var_g->m / 2, w100, tb, t_total);
 
     if (solution_path != NULL)
     {
@@ -507,7 +499,7 @@ int main(int argc, char **argv)
             if (verbose)
                 printf("\nStoring solution of size %lld to %s\n", w100, solution_path);
 
-            for (int i = 0; i < g->n; i++)
+            for (int i = 0; i < var_g->n; i++)
                 if (solution[i])
                     fprintf(f, "%d\n", i + 1);
 
@@ -517,8 +509,12 @@ int main(int argc, char **argv)
 
     free(solution);
     free(initial_solution);
+    #ifdef GRAPH_TYPE_GRAPH
     graph_free(g);
+    #endif
+    #ifdef GRAPH_TYPE_HYPERGRAPH
     hypergraph_free(hg);
+    #endif
 
     return 0;
 }

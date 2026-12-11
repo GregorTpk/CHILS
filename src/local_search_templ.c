@@ -719,3 +719,4 @@ void LOCAL_SEARCH_METHOD(_local_search_unwind) (LOCAL_SEARCH_GRAPH_NAME *g, loca
 #undef PASTE_INNER
 #undef PASTE
 #undef LOCAL_SEARCH_METHOD
+#undef LOCAL_SEARCH_ITER_NH_STATE

@@ -25,6 +25,6 @@ void chils_free(chils *c);
 
 void chils_run(graph *g, chils *c, double tl, long long cl, int verbose);
 
-void chils_set_solution(graph *g, chils *c, int i, const int *I);
+void chils_set_solution(graph_t *var_g, chils *c, int i, const int *I);
 
 int *chils_get_best_independent_set(chils *c);
