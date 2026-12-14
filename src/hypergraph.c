@@ -68,10 +68,10 @@ hypergraph *hypergraph_parse(FILE *f)
     int vertex_weights = t;
     parse_id(Data, &p, &t);
     int store_csr_edges = t;
-    if (store_csr_edges) {
-        fprintf(stderr, "Hypergraph with csr edges is currently not supported.");
-        exit(1);
-    }
+    // if (store_csr_edges) {
+    //     fprintf(stderr, "Hypergraph with csr edges is currently not supported.");
+    //     exit(1);
+    // }
     skip_line(Data, &p);
 
     // Second header line
@@ -80,9 +80,9 @@ hypergraph *hypergraph_parse(FILE *f)
     parse_id(Data, &p, &m);
     parse_id(Data, &p, &C_count);
     parse_id(Data, &p, &total_memberships);
-    if (store_csr_edges) {
-        // E_size...
-    }
+    // if (store_csr_edges) {
+    //     // E_size...
+    // }
     skip_line(Data, &p);
 
     if (n >= INT_MAX)
@@ -103,47 +103,14 @@ hypergraph *hypergraph_parse(FILE *f)
     for (vtx_t u = 0; u < n; u++)
     {
         parse_id(Data, &p, V + u);
-        // W[u] = 1;
-        // V[u] = ei;
-
-        // // while (p < size && Data[p] == '%')
-        // //     skip_line(Data, &p);
-
-        // // if (vertex_weights)
-        // //     parse_id(Data, &p, W + u);
-
-        // while (ei < m * 2)
-        // {
-        //     while (Data[p] == ' ')
-        //         p++;
-        //     if (Data[p] == '\n' || Data[p] == EOF)
-        //         break;
-
-        //     long long e;
-        //     parse_id(Data, &p, &e);
-
-        //     if (e > n || e <= 0)
-        //     {
-        //         fprintf(stderr, "Edge endpoint out of bounds, {%lld, %lld}\n", u + 1ll, e);
-        //         exit(1);
-        //     }
-
-        //     E[ei++] = e - 1;
-
-        //     if (edge_weights)
-        //         parse_id(Data, &p, &e);
-        // }
-        // p++;
-
-        // qsort(E + V[u], ei - V[u], sizeof(int), graph_compare);
     }
-    V[n] = total_memberships;
+    V[n] = total_memberships; // sentinel
     skip_line(Data, &p);
 
     for (clique_t c = 0; c < C_count; c++) {
         parse_id(Data, &p, C + c);
     }
-    C[C_count] = total_memberships;
+    C[C_count] = total_memberships; // sentinel
     skip_line(Data, &p);
 
     for (member_t m = 0; m < total_memberships; m++) {
@@ -154,14 +121,14 @@ hypergraph *hypergraph_parse(FILE *f)
     for (member_t m = 0; m < total_memberships; m++) {
         long long v;
         parse_id(Data, &p, &v);
-        VpC[m] = v;
+        VpC[m] = (vtx_t)v;
     }
     skip_line(Data, &p);
     
-    if (store_csr_edges) {
-        // V_edges
-        // E
-    }
+    // if (store_csr_edges) {
+    //     // V_edges
+    //     // E
+    // }
     for (vtx_t u = 0; u < n; u++)
     {
         parse_id(Data, &p, W + u);
@@ -172,8 +139,7 @@ hypergraph *hypergraph_parse(FILE *f)
 
     hypergraph *hg = malloc(sizeof(hypergraph));
     *hg = (hypergraph){.n = n, .m = m, .C_count = C_count, .total_memberships = total_memberships,
-        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W, .heap_idx = 0};
-
+        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W, .max_c_per_v = 0, .heap = 0, .heap_idx = 0};
 
     hypergraph_init(hg);
 
