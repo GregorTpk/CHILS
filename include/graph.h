@@ -28,6 +28,10 @@ graph *graph_subgraph(graph *g, int *Mask, int *RM);
 // Should be called inside parallel region
 void graph_subgraph_par(graph *g, graph *sg, int *Mask, int *RM, int *FM, long long *S1, long long *S2);
 
+static inline int degree_graph(graph *g, int u) {
+    return g->V[u+1] - g->V[u];
+}
+
 typedef struct
 {
     const graph* g;

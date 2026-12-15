@@ -29,6 +29,8 @@ typedef struct {
 
     long long *W;   // Vertex weights
 
+    vtx_t* degrees;
+
     clique_t max_c_per_v;
 
     CliqueIterator* heap;
@@ -49,6 +51,10 @@ hypergraph *hypergraph_subgraph(hypergraph *hg, int *Mask, int *RM);
 
 // Should be called inside parallel region
 void hypergraph_subgraph_par(hypergraph *hg, hypergraph *shg, int *Mask, int *RM, int *FM, long long *S1, long long *S2);
+
+static inline int degree_hypergraph(hypergraph *hg, int u) {
+    return hg->degrees[u];
+}
 
 typedef struct
 {

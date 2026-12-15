@@ -35,8 +35,18 @@ void hypergraph_init(hypergraph* hg) {
         }
     }
 
-    printf("malloc with size %lld\n", hg->max_c_per_v);
     hg->heap = malloc(sizeof(CliqueIterator) * 2 * hg->max_c_per_v);
+
+    hg->degrees = malloc(sizeof(vtx_t) * hg->n);
+    for (vtx_t u = 0; u < hg->n; u++) {
+        vtx_t deg = 0;
+        NHIterStateHypergraph state = init_nh_iter_hypergraph(hg, u);
+        for (; continue_nh_iter_hypergraph(&state); incr_nh_iter_hypergraph(&state)) {
+            deg++;
+        }
+        cleanup_nh_iter_hypergraph(&state);
+        hg->degrees[u] = deg;
+    }
 }
 
 // graph_name store_weights store_csr_edges repr_desc
@@ -139,7 +149,7 @@ hypergraph *hypergraph_parse(FILE *f)
 
     hypergraph *hg = malloc(sizeof(hypergraph));
     *hg = (hypergraph){.n = n, .m = m, .C_count = C_count, .total_memberships = total_memberships,
-        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W, .max_c_per_v = 0, .heap = 0, .heap_idx = 0};
+        .V = V, .C = C, .CpV = CpV, .VpC = VpC, .W = W, .degrees = 0, .max_c_per_v = 0, .heap = 0, .heap_idx = 0};
 
     hypergraph_init(hg);
 
@@ -169,6 +179,7 @@ void hypergraph_free(hypergraph *hg)
     free(hg->CpV);
     free(hg->VpC);
     free(hg->W);
+    free(hg->degrees);
     free(hg->heap);
 
     free(hg);

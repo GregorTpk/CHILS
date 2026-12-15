@@ -11,7 +11,7 @@
 
 #include "graph.h"
 #include "hypergraph.h"
-#include "neighborhood.h"
+#include "graph_overloading.h"
 #include "select_graph_type.h"
 #include "local_search.h"
 #include "chils_internal.h"

@@ -3,6 +3,11 @@
 #include "graph.h"
 #include "hypergraph.h"
 
+#define degree(g, u) _Generic((g),                          \
+    graph*: degree_graph,                                   \
+    hypergraph*: degree_hypergraph                          \
+)(g, u)                                                     \
+
 #define init_nh_iter(g, u) _Generic((g),                    \
     graph*: init_nh_iter_graph,                             \
     hypergraph*: init_nh_iter_hypergraph                    \

@@ -1,5 +1,5 @@
 #include "local_search.h"
-#include "neighborhood.h"
+#include "graph_overloading.h"
 
 #include <stdlib.h>
 #include <limits.h>

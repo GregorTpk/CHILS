@@ -564,7 +564,7 @@ void LOCAL_SEARCH_METHOD(_local_search_greedy) (LOCAL_SEARCH_GRAPH_NAME *g, loca
 
             if (!ls->independent_set[u] && ls->adjacent_weight[u] < g->W[u])
                 local_search_add_vertex(g, ls, u);
-            else if (ls->independent_set[u] && g->V[u + 1] - g->V[u] < MAX_TWO_ONE_DEGREE) // using V
+            else if (ls->independent_set[u] && degree(g, u) < MAX_TWO_ONE_DEGREE)
                 local_search_two_one(g, ls, u);
 
             if (ls->tightness[u] == 1 && g->m < AAP_LIMIT)

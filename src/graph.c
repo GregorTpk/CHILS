@@ -128,8 +128,8 @@ void graph_free(graph *g)
     if (g == NULL)
         return;
 
-    free(g->V); // using V
-    free(g->E); // using E
+    free(g->V);
+    free(g->E);
     free(g->W);
 
     free(g);
