@@ -1,7 +1,9 @@
 SHELL = /usr/bin/env bash
 
+# GRAPH_TYPE_GRAPH GRAPH_TYPE_HYPERGRAPH
+# NH_HYPERGRAPH_TYPE_HEAP NH_HYPERGRAPH_TYPE_K_POINTER_SCAN
 CC ?= gcc
-override CFLAGS += -std=gnu17 -O3 -march=native -I include -fopenmp -fPIC -DNDEBUG -DGRAPH_TYPE_GRAPH
+override CFLAGS += -std=gnu17 -O3 -march=native -I include -fopenmp -fPIC -DNDEBUG -DGRAPH_TYPE_GRAPH -DNH_HYPERGRAPH_TYPE_HEAP
 
 OBJ_SHARED = graph.o hypergraph.o local_search.o chils_internal.o
 # OBJ_SHARED = graph.o local_search.o chils_internal.o
